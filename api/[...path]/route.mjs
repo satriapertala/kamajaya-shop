@@ -11,11 +11,12 @@ const ROUTES = {
 export const config = { runtime: "edge" };
 export default async function handler(req) {
   const url = new URL(req.url);
-  const parts = url.pathname.split("/").filter(Boolean).slice(1); // strip "api"
+  let parts = url.pathname.split("/").filter(Boolean);
+  if (parts[0] === "api") parts = parts.slice(1);
   const key = parts[0];
   if (key && ROUTES[key]) {
     const inner = new Request(new URL("/" + parts.slice(1).join("/") + url.search, "https://shop/"), req);
     return await ROUTES[key].fetch(inner, {});
   }
-  return new Response(JSON.stringify({shop:"kamajaya-agents", products:Object.keys(ROUTES), status:"ok", note:"use /api/<product>/<path>"}), {status:200, headers:{"content-type":"application/json"}});
+  return new Response(JSON.stringify({shop:"kamajaya-agents", products:Object.keys(ROUTES), status:"ok", debug_path:url.pathname, note:"use /api/<product>/<path>"}), {status:200, headers:{"content-type":"application/json"}});
 }
